@@ -86,7 +86,10 @@ struct gain_matrix_updater {
 
     // Predicted vector and covariance of bound track parameters
     const bound_vector_type& predicted_vec = bound_params.vector();
-    const bound_matrix_type& predicted_cov = bound_params.covariance();
+    const bound_matrix_type& asym_predicted_cov = bound_params.covariance();
+
+    const bound_matrix_type predicted_cov =
+        0.5f * (asym_predicted_cov + matrix::transpose(asym_predicted_cov));
 
     // Measurement data on surface
     const matrix_type<D, 1> meas_local =
@@ -155,6 +158,10 @@ struct gain_matrix_updater {
     matrix_type<6, 6> filtered_cov =
         i_minus_kh * predicted_cov * matrix::transpose(i_minus_kh) +
         K * V * matrix::transpose(K);
+
+    // HACK: Symmetrize the new covariance matrix until we can structurally
+    // capture this symmetry.
+    filtered_cov = 0.5f * (filtered_cov + matrix::transpose(filtered_cov));
 
     TRACCC_DEBUG_HOST("-> Filtered cov:\n" << filtered_cov);
 

@@ -116,8 +116,14 @@ TRACCC_HOST_DEVICE inline void build_tracks(
 
       const bound_track_parameters<>::vector_type& predicted_vec =
           predicted_params.vector();
-      const bound_track_parameters<>::covariance_type& predicted_covariance =
-          predicted_params.covariance();
+      const bound_track_parameters<>::covariance_type&
+          asym_predicted_covariance = predicted_params.covariance();
+      // HACK: Temporarily symmetrize the predicted C matrix until the
+      // known-substructure matrix library is merged and we can capture this
+      // symmetry structurally.
+      const bound_track_parameters<>::covariance_type predicted_covariance =
+          0.5f * (asym_predicted_covariance +
+                  matrix::transpose(asym_predicted_covariance));
       const bound_track_parameters<>::vector_type& filtered_vec =
           filtered_params.vector();
       const bound_track_parameters<>::covariance_type& filtered_covariance =
@@ -135,6 +141,12 @@ TRACCC_HOST_DEVICE inline void build_tracks(
             matrix::transpose(accumulated_jacobian) * small_lambda_tilde;
         big_lambda_hat = matrix::transpose(accumulated_jacobian) *
                          big_lambda_tilde * accumulated_jacobian;
+
+        // HACK: Temporarily symmetrize the \hat{\Lambda} matrix until the
+        // known-substructure matrix library is merged and we can capture this
+        // symmetry structurally.
+        big_lambda_hat =
+            0.5f * (big_lambda_hat + matrix::transpose(big_lambda_hat));
       }
 
       const edm::measurement meas = measurements.at(L.meas_idx);
