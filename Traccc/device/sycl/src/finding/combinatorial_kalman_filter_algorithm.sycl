@@ -233,11 +233,12 @@ void combinatorial_kalman_filter_algorithm::find_tracks_kernel(
                 // Call the device function to find tracks.
                 device::find_tracks<detray::detector_device_t<detector_t>>(
                     thread_id, barrier, config, *det, payload,
-                    {.shared_num_out_params = shared_num_out_params[0],
-                     .shared_insertion_mutex = &(shared_insertion_mutex[0]),
-                     .shared_candidates = &(shared_candidates[0]),
-                     .shared_candidates_size = shared_candidates_size[0],
-                     .shared_best_candidates = &(shared_best_candidates[0])});
+                    device::find_tracks_shared_payload{
+                        .shared_num_out_params = shared_num_out_params[0],
+                        .shared_insertion_mutex = &(shared_insertion_mutex[0]),
+                        .shared_candidates = &(shared_candidates[0]),
+                        .shared_candidates_size = shared_candidates_size[0],
+                        .shared_best_candidates = &(shared_best_candidates[0])});
               });
         });
       });
