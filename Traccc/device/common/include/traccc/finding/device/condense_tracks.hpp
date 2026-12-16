@@ -85,9 +85,9 @@ struct condense_tracks_payload {
   bound_track_parameters_collection_types::view link_filtered_parameter_view;
 };
 
-/// Condense the per-input-parameter outputs of @c traccc::device::find_tracks
-/// into a tightly-packed array using the prefix-summed
-/// @c in_params_index_view.
+/// Map compact output indices to the temporary slots written by either
+/// track finder using the inclusive prefix sums in @c in_params_index_view.
+/// On the last step, also store the final links and parameters and record tips.
 ///
 /// @param[in] thread_id The index of the current thread
 /// @param[in,out] payload The function call payload

@@ -131,27 +131,25 @@ class combinatorial_kalman_filter_algorithm
       const device::progressive_kalman_filter_payload& payload,
       const kalman_fitting_algorithm::fit_payload& smoothing_payload) const = 0;
 
-  /// Track finding kernel launcher
+  /// Launch the non-combinatorial finder for one branch per surface and
+  /// the combinatorial finder otherwise.
   ///
-  /// @param n_seeds The number of input seeds (same as the number of threads)
-  /// @param config The track finding configuration
-  /// @param det The detector object
-  /// @param payload The payload for the kernel
+  /// @param[in] n_threads Number of input track parameters at this step
+  /// @param[in] config Track finding configuration
+  /// @param[in] det Detector buffer
+  /// @param[in,out] payload Event data and outputs for the selected finder
   ///
   virtual void find_tracks_kernel(
       unsigned int n_threads, const finding_config& config,
       const detector_buffer& det,
       const device::find_tracks_payload& payload) const = 0;
 
-  /// @brief Track condensing kernel launcher
+  /// Build the compact output index from either finder's successor counts.
   ///
-  /// @param n_threads The number of threads to launch the kernel with
-  /// @param out_params_per_in_param Vector of output parameters per input
-  ///                                parameter, coming from @c find_tracks
-  /// @param params_index Vector to hold the starting index of the output
-  ///                     parameters per input parameter. To be used by
-  ///                     @c condense_tracks.
-  /// @param payload  The payload for the kernel
+  /// @param[in] n_threads Number of input track parameters at this step
+  /// @param[in] out_params_per_in_param Successor count for each input
+  /// @param[out] params_index Inclusive prefix sum of the successor counts
+  /// @param[in,out] payload Views used by @c condense_tracks
   ///
   virtual void condense_tracks_kernel(
       unsigned int n_threads,

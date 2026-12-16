@@ -24,10 +24,10 @@
 
 namespace traccc::device {
 
-/// (Global Event Data) Payload for the @c traccc::device::find_tracks function
+/// Event data for @c find_tracks and @c find_tracks_noncombinatorial.
 struct find_tracks_payload {
   /**
-   * @brief View object to the vector of bound track parameters
+   * @brief Measurements grouped by detector surface
    *
    * @warning Measurements on the same surface must be adjacent
    */
@@ -50,7 +50,7 @@ struct find_tracks_payload {
   unsigned int n_in_params;
 
   /**
-   * @brief View object to the vector of measurement index ranges per surface
+   * @brief Exclusive end index of the measurements on each surface
    */
   vecmem::data::vector_view<const unsigned int> measurement_ranges_view;
 
@@ -70,7 +70,8 @@ struct find_tracks_payload {
   unsigned int step;
 
   /**
-   * @brief View object to the output parameter counting vector
+   * @brief Number of successors per input, zero or one for non-combinatorial
+   * finding
    */
   vecmem::data::vector_view<unsigned int> out_params_per_in_param_view;
 
@@ -85,8 +86,7 @@ struct find_tracks_payload {
   vecmem::data::vector_view<unsigned int> tip_lengths_view;
 
   /**
-   * @brief View object to the vector of the number of tracks per initial
-   * input seed
+   * @brief Per-seed branch counts used only by the combinatorial finder
    */
   vecmem::data::vector_view<unsigned int> n_tracks_per_seed_view;
 
